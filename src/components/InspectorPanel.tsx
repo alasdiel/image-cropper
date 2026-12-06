@@ -169,25 +169,48 @@ export function InspectorPanel({
           </button>
         </div>
 
-        {exportOptions.shape === 'rect' && (
-          <label className="coord-field">
-            <span>Radius</span>
-            <input
-              type="number"
-              min={0}
-              max={Math.floor(Math.min(outW, outH) / 2)}
-              step={1}
-              disabled={!image}
-              value={exportOptions.cornerRadiusPx}
-              onChange={(e) =>
-                onExportOptionsChange({
-                  cornerRadiusPx: Math.max(0, Math.round(Number(e.target.value) || 0)),
-                })
-              }
-            />
-            <span className="unit-suffix">px</span>
-          </label>
-        )}
+        {exportOptions.shape === 'rect' && (() => {
+          const maxRadiusPx = Math.max(1, Math.floor(Math.min(outW, outH) / 2));
+          const clampedRadiusPx = Math.min(exportOptions.cornerRadiusPx, maxRadiusPx);
+          return (
+            <div className="slider-field">
+              <div className="slider-label-row">
+                <span>Corner Radius</span>
+                <label className="inline-px-input">
+                  <input
+                    type="number"
+                    min={0}
+                    max={maxRadiusPx}
+                    step={1}
+                    disabled={!image}
+                    value={exportOptions.cornerRadiusPx}
+                    onChange={(e) =>
+                      onExportOptionsChange({
+                        cornerRadiusPx: Math.max(
+                          0,
+                          Math.min(maxRadiusPx, Math.round(Number(e.target.value) || 0))
+                        ),
+                      })
+                    }
+                  />
+                  <span className="unit-suffix">px</span>
+                </label>
+              </div>
+              <input
+                type="range"
+                aria-label="Corner Radius"
+                min={0}
+                max={maxRadiusPx}
+                step={1}
+                disabled={!image}
+                value={clampedRadiusPx}
+                onChange={(e) =>
+                  onExportOptionsChange({ cornerRadiusPx: Number(e.target.value) })
+                }
+              />
+            </div>
+          );
+        })()}
       </section>
 
       {/* Crop Geometry */}

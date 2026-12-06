@@ -714,6 +714,32 @@ kbd {
   font-size: 11px;
 }
 
+.inline-px-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-root);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 2px 7px;
+}
+
+.inline-px-input:focus-within {
+  border-color: var(--accent);
+}
+
+.inline-px-input input {
+  width: 44px;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+
 .transform-buttons {
   display: flex;
   gap: 6px;
