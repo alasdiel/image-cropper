@@ -854,24 +854,41 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Paw-prints Braille ASCII art card in sidebar whitespace */
+/* Paw-prints Braille ASCII art button in sidebar whitespace */
 .retriever-ascii-wrap {
   flex: 1;
   padding: 6px 0 2px;
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
 }
 
-.retriever-ascii {
-  margin: 0;
+.retriever-ascii-btn {
   width: 100%;
   padding: 14px 8px;
   background: #14b8a6;
   border: 2px solid var(--ink);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+
+.retriever-ascii-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.retriever-ascii-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.retriever-ascii {
+  margin: 0;
   font-family: 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Apple Symbols', sans-serif;
   font-size: 7.4px;
   line-height: 1.02;

@@ -379,9 +379,15 @@ export function InspectorPanel({
         </button>
       </section>
 
-      {/* Golden Retriever ASCII companion in whitespace below Export */}
-      <div className="retriever-ascii-wrap" aria-hidden="true">
-        <pre className="retriever-ascii">{RETRIEVER_ASCII}</pre>
+      {/* Tactile Lagoon Teal paw-prints button in sidebar whitespace */}
+      <div className="retriever-ascii-wrap">
+        <button
+          type="button"
+          className="retriever-ascii-btn"
+          aria-label="Paw prints"
+        >
+          <pre className="retriever-ascii">{RETRIEVER_ASCII}</pre>
+        </button>
       </div>
     </aside>
   );
