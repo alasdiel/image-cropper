@@ -64,16 +64,6 @@ export function TopBar({
         <div className="topbar-group">
           <button
             type="button"
-            className="btn btn-honey"
-            onClick={onOpenImage}
-            title="Open image (Ctrl/Cmd + O)"
-          >
-            <FolderOpen size={15} />
-            <span>Open</span>
-          </button>
-
-          <button
-            type="button"
             className="btn btn-ghost"
             onClick={onReset}
             disabled={!hasImage}
@@ -142,6 +132,16 @@ export function TopBar({
         <div className="topbar-divider" aria-hidden="true" />
 
         <div className="topbar-group">
+          <button
+            type="button"
+            className="btn btn-honey"
+            onClick={onOpenImage}
+            title="Open image (Ctrl/Cmd + O)"
+          >
+            <FolderOpen size={15} />
+            <span>Open</span>
+          </button>
+
           <button
             type="button"
             className="btn btn-secondary"
