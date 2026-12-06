@@ -44,19 +44,19 @@ export function TopBar({
     <header className="topbar">
       <div className="topbar-side topbar-left">
         <div className="topbar-group topbar-brand">
-          <span className="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="22" height="22">
-              <ellipse cx="6.5" cy="15" rx="4.2" ry="7.5" fill="#d97706" stroke="#2c1e16" strokeWidth="2" />
-              <ellipse cx="25.5" cy="15" rx="4.2" ry="7.5" fill="#d97706" stroke="#2c1e16" strokeWidth="2" />
-              <circle cx="16" cy="16" r="9.5" fill="#fbbf24" stroke="#2c1e16" strokeWidth="2" />
-              <ellipse cx="16" cy="19.5" rx="5" ry="3.8" fill="#fef3c7" />
-              <circle cx="12.2" cy="14" r="1.4" fill="#2c1e16" />
-              <circle cx="19.8" cy="14" r="1.4" fill="#2c1e16" />
-              <ellipse cx="16" cy="18" rx="2.2" ry="1.5" fill="#2c1e16" />
-              <path d="M14.5 21.5 Q16 24.5 17.5 21.5" fill="#fb7185" stroke="#2c1e16" strokeWidth="1.3" />
-            </svg>
-          </span>
-          <span className="brand-title">Image Cropper</span>
+          <button
+            type="button"
+            className="brand-home-btn"
+            onClick={onCloseImage}
+            title="Return to home (clear current image)"
+          >
+            <img
+              src="./golden-retriever.png"
+              alt=""
+              className="brand-logo"
+            />
+            <span className="brand-title">Image Cropper</span>
+          </button>
           <span
             className="runtime-badge"
             title={isDesktop ? 'Running in Tauri Desktop' : 'Running in Web Browser'}
