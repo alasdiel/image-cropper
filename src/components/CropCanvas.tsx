@@ -349,7 +349,7 @@ export function CropCanvas({
             y="0"
             width={displayW}
             height={displayH}
-            fill="rgba(0, 0, 0, 0.62)"
+            fill="rgba(255, 250, 240, 0.68)"
             mask="url(#crop-cutout-mask)"
           />
         </svg>

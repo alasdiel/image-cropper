@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react';
 import {
   Circle,
+  Download,
   FlipHorizontal2,
   FlipVertical2,
   RotateCcw,
@@ -11,12 +11,11 @@ import {
 import {
   ASPECT_PRESETS,
   type CropRect,
-  type ExportFormat,
   type ExportOptions,
   type LoadedImage,
   type TransformState,
 } from '../types';
-import { renderCroppedCanvas } from '../lib/cropEngine';
+import { formatToExtension } from '../lib/filename';
 
 interface InspectorPanelProps {
   image: LoadedImage | null;
@@ -35,7 +34,20 @@ interface InspectorPanelProps {
   onFineAngleChange: (angle: number) => void;
   onToggleFlip: (axis: 'h' | 'v') => void;
   onExportOptionsChange: (patch: Partial<ExportOptions>) => void;
+  onOpenExportModal: () => void;
 }
+
+const RETRIEVER_ASCII = `⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣠⣤⣶⣶⣶⣶⣶⣤⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⣠⣴⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣶⣄⡀⠀⠀⠀⠀⠀
+⠀⠀⠀⣠⣴⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣮⣵⣄⠀⠀⠀
+⠀⠀⢾⣻⣿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⢿⣿⣿⡀⠀
+⠀⠸⣽⣻⠃⣿⡿⠋⣉⠛⣿⣿⣿⣿⣿⣿⣿⣿⣏⡟⠉⡉⢻⣿⡌⣿⣳⡥⠀
+⠀⢜⣳⡟⢸⣿⣷⣄⣠⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣧⣤⣠⣼⣿⣇⢸⢧⢣⠀
+⠀⠨⢳⠇⣸⣿⣿⢿⣿⣿⣿⣿⡿⠿⠿⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⠀⡟⢆⠀
+⠀⠀⠈⠀⣾⣿⣿⣼⣿⣿⣿⣿⡀⠀⠀⠀⠀⣿⣿⣿⣿⣿⣽⣿⣿⠐⠈⠀⠀
+⠀⢀⣀⣼⣷⣭⣛⣯⡝⠿⢿⣛⣋⣤⣤⣀⣉⣛⣻⡿⢟⣵⣟⣯⣶⣿⣄⡀⠀
+⣴⣿⣿⣿⣿⣿⣿⣿⣿⣿⣷⣶⣶⣶⣾⣶⣶⣴⣾⣿⣿⣿⣿⣿⣿⢿⣿⣿⣧
+⣿⣿⣿⠿⢿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠿⠿⣿⡿`;
 
 export function InspectorPanel({
   image,
@@ -54,24 +66,12 @@ export function InspectorPanel({
   onFineAngleChange,
   onToggleFlip,
   onExportOptionsChange,
+  onOpenExportModal,
 }: InspectorPanelProps) {
-  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    const target = previewCanvasRef.current;
-    if (!target || !image) return;
-
-    const rendered = renderCroppedCanvas(image.element, crop, transform, exportOptions, 240);
-    target.width = rendered.width;
-    target.height = rendered.height;
-    const ctx = target.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, target.width, target.height);
-    ctx.drawImage(rendered, 0, 0);
-  }, [image, crop, transform, exportOptions]);
-
   const outW = Math.max(1, Math.round(crop.width));
   const outH = Math.max(1, Math.round(crop.height));
+  const maxRadiusPx = Math.max(1, Math.floor(Math.min(outW, outH) / 2));
+  const clampedRadiusPx = Math.min(exportOptions.cornerRadiusPx, maxRadiusPx);
 
   return (
     <aside className="inspector">
@@ -185,48 +185,44 @@ export function InspectorPanel({
           </button>
         </div>
 
-        {exportOptions.shape === 'rect' && (() => {
-          const maxRadiusPx = Math.max(1, Math.floor(Math.min(outW, outH) / 2));
-          const clampedRadiusPx = Math.min(exportOptions.cornerRadiusPx, maxRadiusPx);
-          return (
-            <div className="slider-field">
-              <div className="slider-label-row">
-                <span>Corner Radius</span>
-                <label className="inline-px-input">
-                  <input
-                    type="number"
-                    min={0}
-                    max={maxRadiusPx}
-                    step={1}
-                    disabled={!image}
-                    value={exportOptions.cornerRadiusPx}
-                    onChange={(e) =>
-                      onExportOptionsChange({
-                        cornerRadiusPx: Math.max(
-                          0,
-                          Math.min(maxRadiusPx, Math.round(Number(e.target.value) || 0))
-                        ),
-                      })
-                    }
-                  />
-                  <span className="unit-suffix">px</span>
-                </label>
-              </div>
-              <input
-                type="range"
-                aria-label="Corner Radius"
-                min={0}
-                max={maxRadiusPx}
-                step={1}
-                disabled={!image}
-                value={clampedRadiusPx}
-                onChange={(e) =>
-                  onExportOptionsChange({ cornerRadiusPx: Number(e.target.value) })
-                }
-              />
+        {exportOptions.shape === 'rect' && (
+          <div className="slider-field">
+            <div className="slider-label-row">
+              <span>Corner Radius</span>
+              <label className="inline-px-input">
+                <input
+                  type="number"
+                  min={0}
+                  max={maxRadiusPx}
+                  step={1}
+                  disabled={!image}
+                  value={exportOptions.cornerRadiusPx}
+                  onChange={(e) =>
+                    onExportOptionsChange({
+                      cornerRadiusPx: Math.max(
+                        0,
+                        Math.min(maxRadiusPx, Math.round(Number(e.target.value) || 0))
+                      ),
+                    })
+                  }
+                />
+                <span className="unit-suffix">px</span>
+              </label>
             </div>
-          );
-        })()}
+            <input
+              type="range"
+              aria-label="Corner Radius"
+              min={0}
+              max={maxRadiusPx}
+              step={1}
+              disabled={!image}
+              value={clampedRadiusPx}
+              onChange={(e) =>
+                onExportOptionsChange({ cornerRadiusPx: Number(e.target.value) })
+              }
+            />
+          </div>
+        )}
       </section>
 
       {/* Crop Geometry */}
@@ -334,7 +330,9 @@ export function InspectorPanel({
               onClick={() => onFineAngleChange(0)}
               title="Reset straighten angle to 0°"
             >
-              {transform.fineAngleDeg > 0 ? `+${transform.fineAngleDeg}°` : `${transform.fineAngleDeg}°`}
+              {transform.fineAngleDeg > 0
+                ? `+${transform.fineAngleDeg}°`
+                : `${transform.fineAngleDeg}°`}
             </button>
           </div>
           <input
@@ -349,59 +347,32 @@ export function InspectorPanel({
         </label>
       </section>
 
-      {/* Export Settings & Live Preview */}
+      {/* Export Button -> Opens Large Preview Modal */}
       <section className="panel-section">
-        <h2 className="section-title">Export</h2>
-
-        <div className="segmented-control">
-          {(
-            [
-              ['image/png', 'PNG'],
-              ['image/jpeg', 'JPEG'],
-              ['image/webp', 'WebP'],
-            ] as [ExportFormat, string][]
-          ).map(([fmt, label]) => (
-            <button
-              key={fmt}
-              type="button"
-              className={`seg-btn ${exportOptions.format === fmt ? 'active' : ''}`}
-              onClick={() => onExportOptionsChange({ format: fmt })}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="section-header-row">
+          <h2 className="section-title">Export</h2>
+          {image && (
+            <span className="export-meta-pill">
+              {formatToExtension(exportOptions.format).toUpperCase()} · {outW}×{outH}
+            </span>
+          )}
         </div>
 
-        {exportOptions.format !== 'image/png' && (
-          <label className="slider-field">
-            <div className="slider-label-row">
-              <span>Quality</span>
-              <span>{Math.round(exportOptions.quality * 100)}%</span>
-            </div>
-            <input
-              type="range"
-              min={0.1}
-              max={1}
-              step={0.01}
-              value={exportOptions.quality}
-              onChange={(e) =>
-                onExportOptionsChange({ quality: Number(e.target.value) })
-              }
-            />
-          </label>
-        )}
-
-        {image && (
-          <div className="preview-card">
-            <div className="preview-stage">
-              <canvas ref={previewCanvasRef} className="preview-canvas" />
-            </div>
-            <div className="preview-caption">
-              Output: <strong>{outW} × {outH} px</strong>
-            </div>
-          </div>
-        )}
+        <button
+          type="button"
+          className="btn btn-primary btn-export-modal"
+          disabled={!image}
+          onClick={onOpenExportModal}
+        >
+          <Download size={15} />
+          <span>Export…</span>
+        </button>
       </section>
+
+      {/* Golden Retriever ASCII companion in whitespace below Export */}
+      <div className="retriever-ascii-wrap" aria-hidden="true">
+        <pre className="retriever-ascii">{RETRIEVER_ASCII}</pre>
+      </div>
     </aside>
   );
 }

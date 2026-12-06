@@ -28,6 +28,7 @@ import {
 import { TopBar } from './components/TopBar';
 import { CropCanvas } from './components/CropCanvas';
 import { InspectorPanel } from './components/InspectorPanel';
+import { ExportModal } from './components/ExportModal';
 
 interface ToastState {
   id: number;
@@ -63,6 +64,7 @@ export function App() {
 
   const [isDragOver, setIsDragOver] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const previousBlobUrlRef = useRef<string | null>(null);
@@ -192,6 +194,7 @@ export function App() {
     setExportOptions(DEFAULT_EXPORT_OPTIONS);
     setPan({ x: 0, y: 0 });
     setZoom(1);
+    setIsExportModalOpen(false);
   }, [image]);
 
   const handleZoomFit = useCallback(() => {
@@ -576,8 +579,26 @@ export function App() {
           onExportOptionsChange={(patch) =>
             setExportOptions((prev) => ({ ...prev, ...patch }))
           }
+          onOpenExportModal={() => setIsExportModalOpen(true)}
         />
       </div>
+
+      {isExportModalOpen && image && (
+        <ExportModal
+          image={image}
+          crop={crop}
+          transform={transform}
+          exportOptions={exportOptions}
+          isDesktop={isDesktop}
+          isExporting={isExporting}
+          onExportOptionsChange={(patch) =>
+            setExportOptions((prev) => ({ ...prev, ...patch }))
+          }
+          onCopyImage={() => void handleCopyImage()}
+          onSaveImage={() => void handleSaveImage()}
+          onClose={() => setIsExportModalOpen(false)}
+        />
+      )}
 
       {toast && (
         <div key={toast.id} className={`toast toast-${toast.kind}`} role="status">
