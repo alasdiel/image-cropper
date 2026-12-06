@@ -110,11 +110,15 @@ input[type='number']::-webkit-inner-spin-button {
   color: var(--ink);
   font-family: inherit;
   cursor: pointer;
-  transition: background-color 110ms ease;
+  transition: transform 110ms ease;
 }
 
 .brand-home-btn:hover {
-  background: var(--bg-hover);
+  transform: translateY(-1px);
+}
+
+.brand-home-btn:active {
+  transform: translateY(1px);
 }
 
 .brand-icon {
