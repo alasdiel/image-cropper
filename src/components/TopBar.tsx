@@ -57,12 +57,6 @@ export function TopBar({
             />
             <span className="brand-title">Image Cropper</span>
           </button>
-          <span
-            className="runtime-badge"
-            title={isDesktop ? 'Running in Tauri Desktop' : 'Running in Web Browser'}
-          >
-            {isDesktop ? 'Desktop' : 'Web'}
-          </span>
         </div>
 
         <div className="topbar-divider" aria-hidden="true" />
