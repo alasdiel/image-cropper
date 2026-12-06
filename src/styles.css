@@ -824,24 +824,20 @@ kbd {
   font-variant-numeric: tabular-nums;
 }
 
-/* Golden Retriever Braille ASCII art in sidebar whitespace */
+/* Golden Retriever sprite in sidebar whitespace */
 .retriever-ascii-wrap {
   margin-top: auto;
-  padding: 8px 4px 2px;
+  padding: 10px 4px 4px;
   display: flex;
   justify-content: center;
   pointer-events: none;
 }
 
-.retriever-ascii {
-  margin: 0;
-  font-family: 'Courier New', Courier, monospace;
-  font-size: 8.5px;
-  line-height: 1.08;
-  color: var(--ink-secondary);
-  opacity: 0.78;
-  white-space: pre;
-  text-align: center;
+.retriever-sprite {
+  width: 112px;
+  height: auto;
+  image-rendering: pixelated;
+  display: block;
 }
 
 /* Export Preview Modal */
