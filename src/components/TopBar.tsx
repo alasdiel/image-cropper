@@ -50,11 +50,13 @@ export function TopBar({
             onClick={onCloseImage}
             title="Return to home (clear current image)"
           >
-            <img
-              src="./golden-retriever.png"
-              alt=""
-              className="brand-logo"
-            />
+            <span className="brand-icon" aria-hidden="true">
+              <img
+                src="./golden-retriever.png"
+                alt=""
+                className="brand-logo"
+              />
+            </span>
             <span className="brand-title">Image Cropper</span>
           </button>
         </div>

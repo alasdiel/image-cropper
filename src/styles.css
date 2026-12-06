@@ -117,12 +117,24 @@ input[type='number']::-webkit-inner-spin-button {
   background: var(--bg-hover);
 }
 
-.brand-logo {
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 36px;
   height: 36px;
+  border-radius: 9px;
+  background: var(--honey);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  flex-shrink: 0;
+}
+
+.brand-logo {
+  width: 26px;
+  height: 26px;
   image-rendering: pixelated;
   display: block;
-  flex-shrink: 0;
 }
 
 .brand-title {
