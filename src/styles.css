@@ -856,9 +856,10 @@ kbd {
 
 /* Golden Retriever Braille ASCII art in sidebar whitespace */
 .retriever-ascii-wrap {
-  margin-top: auto;
-  padding: 8px 4px 2px;
+  flex: 1;
+  padding: 12px 4px;
   display: flex;
+  align-items: center;
   justify-content: center;
   pointer-events: none;
 }
