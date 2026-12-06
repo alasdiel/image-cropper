@@ -5,6 +5,7 @@ import {
   FolderOpen,
   Maximize2,
   RotateCcw,
+  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ interface TopBarProps {
   zoom: number;
   isExporting: boolean;
   onOpenImage: () => void;
+  onCloseImage: () => void;
   onReset: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -30,6 +32,7 @@ export function TopBar({
   zoom,
   isExporting,
   onOpenImage,
+  onCloseImage,
   onReset,
   onZoomIn,
   onZoomOut,
@@ -73,6 +76,17 @@ export function TopBar({
         >
           <RotateCcw size={15} />
           <span>Reset</span>
+        </button>
+
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={onCloseImage}
+          disabled={!hasImage}
+          title="Remove current image"
+        >
+          <X size={15} />
+          <span>Remove</span>
         </button>
       </div>
 

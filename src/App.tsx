@@ -179,6 +179,21 @@ export function App() {
     showToast('Reset crop and transforms', 'info');
   }, [image, computeFitZoom, showToast]);
 
+  const handleCloseImage = useCallback(() => {
+    if (!image) return;
+    if (previousBlobUrlRef.current?.startsWith('blob:')) {
+      URL.revokeObjectURL(previousBlobUrlRef.current);
+      previousBlobUrlRef.current = null;
+    }
+    setImage(null);
+    setTransform(DEFAULT_TRANSFORM);
+    setAspectPresetId('free');
+    setCrop({ x: 0, y: 0, width: 100, height: 100 });
+    setExportOptions(DEFAULT_EXPORT_OPTIONS);
+    setPan({ x: 0, y: 0 });
+    setZoom(1);
+  }, [image]);
+
   const handleZoomFit = useCallback(() => {
     if (!image) return;
     setZoom(computeFitZoom(workingDims.width, workingDims.height));
@@ -511,6 +526,7 @@ export function App() {
         zoom={zoom}
         isExporting={isExporting}
         onOpenImage={() => void handleOpenImage()}
+        onCloseImage={handleCloseImage}
         onReset={handleReset}
         onZoomIn={() => setZoom((z) => clamp(z * 1.25, 0.05, 8))}
         onZoomOut={() => setZoom((z) => clamp(z / 1.25, 0.05, 8))}
@@ -550,6 +566,7 @@ export function App() {
           aspectPresetId={aspectPresetId}
           customRatio={customRatio}
           exportOptions={exportOptions}
+          onCloseImage={handleCloseImage}
           onSelectAspectPreset={handleSelectAspectPreset}
           onCustomRatioChange={handleCustomRatioChange}
           onCropNumericChange={handleCropNumericChange}

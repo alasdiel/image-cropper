@@ -6,6 +6,7 @@ import {
   RotateCcw,
   RotateCw,
   Square,
+  X,
 } from 'lucide-react';
 import {
   ASPECT_PRESETS,
@@ -26,6 +27,7 @@ interface InspectorPanelProps {
   aspectPresetId: string;
   customRatio: { w: number; h: number };
   exportOptions: ExportOptions;
+  onCloseImage: () => void;
   onSelectAspectPreset: (presetId: string) => void;
   onCustomRatioChange: (next: { w: number; h: number }) => void;
   onCropNumericChange: (field: keyof CropRect, value: number) => void;
@@ -44,6 +46,7 @@ export function InspectorPanel({
   aspectPresetId,
   customRatio,
   exportOptions,
+  onCloseImage,
   onSelectAspectPreset,
   onCustomRatioChange,
   onCropNumericChange,
@@ -74,7 +77,20 @@ export function InspectorPanel({
     <aside className="inspector">
       {/* Source Info */}
       <section className="panel-section">
-        <h2 className="section-title">Image</h2>
+        <div className="section-header-row">
+          <h2 className="section-title">Image</h2>
+          {image && (
+            <button
+              type="button"
+              className="btn-link"
+              onClick={onCloseImage}
+              title="Remove image"
+            >
+              <X size={13} />
+              <span>Remove</span>
+            </button>
+          )}
+        </div>
         {image ? (
           <div className="meta-box">
             <div className="meta-name" title={image.path ?? image.name}>
