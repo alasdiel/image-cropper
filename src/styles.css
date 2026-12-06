@@ -128,7 +128,7 @@ input[type='number']::-webkit-inner-spin-button {
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: #1e404d;
+  background: #14b8a6;
   border: 2px solid var(--ink);
   box-shadow: var(--shadow-sm);
   flex-shrink: 0;
@@ -868,7 +868,7 @@ kbd {
   margin: 0;
   width: 100%;
   padding: 14px 8px;
-  background: #0f766e;
+  background: #14b8a6;
   border: 2px solid var(--ink);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
