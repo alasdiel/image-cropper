@@ -25,8 +25,8 @@ export interface ExportOptions {
   /** Quality between 0.1 and 1.0 (used for JPEG and WebP) */
   quality: number;
   shape: CropShape;
-  /** Corner radius percentage (0 to 50) when shape is 'rect' */
-  cornerRadiusPct: number;
+  /** Corner radius in pixels when shape is 'rect' */
+  cornerRadiusPx: number;
 }
 
 export interface AspectPreset {
@@ -55,7 +55,7 @@ export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
   format: 'image/png',
   quality: 0.92,
   shape: 'rect',
-  cornerRadiusPct: 0,
+  cornerRadiusPx: 0,
 };
 
 export const ASPECT_PRESETS: AspectPreset[] = [

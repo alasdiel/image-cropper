@@ -4,15 +4,15 @@ A fast, cross-platform GUI image cropper built with **Tauri v2** and **React + T
 
 ## Features
 
-- **Interactive Crop Workspace**: Drag to move, resize with 8 precision handles, draw new crop regions from scratch, zoom with scroll wheel, and pan with `Space + Drag` or middle-click.
-- **Aspect Ratio Presets & Custom Ratios**: `Free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`, `4:5`, custom `W:H`, and 1-click ratio swap.
-- **Crop Shapes**: Rectangular (with adjustable corner radius) or Ellipse / Circle cutout with transparent corners in PNG/WebP.
+- **Interactive Crop Workspace**: Drag inside the crop box to move, resize with 8 precision handles, zoom with scroll wheel, and drag outside the crop box to pan immediately.
+- **Aspect Ratio Dropdown & Custom Ratios**: `Free`, `1:1`, `4:3`, `3:2`, `16:9`, `9:16`, `4:5`, and custom `W:H`.
+- **Crop Shapes**: Rectangular (with manual corner radius in `px`) or Ellipse / Circle cutout with transparent corners in PNG/WebP.
 - **Transforms**: Rotate `-90°` / `+90°` (rotates your crop selection in sync), fine straighten (`-45°` to `+45°`), and flip horizontal / vertical.
 - **Exact Pixel Inputs**: Two-way synced `X`, `Y`, `Width`, and `Height` numeric controls plus keyboard arrow nudging (`1px`, or `10px` with `Shift`).
 - **Export & Clipboard**: Export full-resolution `PNG`, `JPEG`, or `WebP` (with quality slider), or copy directly to clipboard.
 - **Dual-Platform Runtime**:
   - **Tauri Desktop**: Native OS Open/Save file dialogs and OS drag-and-drop file paths handled via Rust commands.
-  - **Web Browser / GitHub Pages**: Standard file picker, HTML5 drag-and-drop, clipboard paste (`Ctrl+V`), instant file downloads, and a built-in sample image loader.
+  - **Web Browser / GitHub Pages**: Standard file picker, HTML5 drag-and-drop, clipboard paste (`Ctrl+V`), and instant file downloads.
 
 ## Development
 

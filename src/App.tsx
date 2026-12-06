@@ -16,7 +16,7 @@ import {
   moveCropRect,
   rotateCropRect90,
 } from './lib/cropMath';
-import { createSampleImageDataUrl, exportCroppedBlob } from './lib/cropEngine';
+import { exportCroppedBlob } from './lib/cropEngine';
 import { buildCroppedFilename } from './lib/filename';
 import {
   isDesktopApp,
@@ -163,13 +163,6 @@ export function App() {
     }
   }, [loadNewImage, showToast]);
 
-  const handleLoadSample = useCallback(async () => {
-    const dataUrl = createSampleImageDataUrl();
-    if (!dataUrl) return;
-    await loadNewImage(dataUrl, 'sample-landscape.png');
-    showToast('Loaded sample landscape image', 'info');
-  }, [loadNewImage, showToast]);
-
   const handleReset = useCallback(() => {
     if (!image) return;
     setTransform(DEFAULT_TRANSFORM);
@@ -226,25 +219,6 @@ export function App() {
     },
     [image, aspectPresetId, crop, workingDims]
   );
-
-  const handleSwapAspectRatio = useCallback(() => {
-    if (!image || !lockedAspect) return;
-    const swapped = 1 / lockedAspect;
-    const matching = ASPECT_PRESETS.find(
-      (p) => p.ratio !== null && Math.abs(p.ratio - swapped) < 0.005
-    );
-    if (matching) {
-      setAspectPresetId(matching.id);
-    } else {
-      setAspectPresetId('custom');
-      setCustomRatio({
-        w: Math.max(1, Math.round(crop.height)),
-        h: Math.max(1, Math.round(crop.width)),
-      });
-    }
-    const center = { x: crop.x + crop.width / 2, y: crop.y + crop.height / 2 };
-    setCrop(fitAspectCropRect(workingDims.width, workingDims.height, swapped, center));
-  }, [image, lockedAspect, crop, workingDims]);
 
   const handleCropNumericChange = useCallback(
     (field: keyof CropRect, value: number) => {
@@ -537,7 +511,6 @@ export function App() {
         zoom={zoom}
         isExporting={isExporting}
         onOpenImage={() => void handleOpenImage()}
-        onLoadSample={() => void handleLoadSample()}
         onReset={handleReset}
         onZoomIn={() => setZoom((z) => clamp(z * 1.25, 0.05, 8))}
         onZoomOut={() => setZoom((z) => clamp(z / 1.25, 0.05, 8))}
@@ -557,7 +530,7 @@ export function App() {
           transform={transform}
           lockedAspect={lockedAspect}
           shape={exportOptions.shape}
-          cornerRadiusPct={exportOptions.cornerRadiusPct}
+          cornerRadiusPx={exportOptions.cornerRadiusPx}
           zoom={zoom}
           pan={pan}
           isDragOver={isDragOver}
@@ -566,7 +539,6 @@ export function App() {
           onPanChange={setPan}
           onViewportSizeChange={setViewportSize}
           onOpenImage={() => void handleOpenImage()}
-          onLoadSample={() => void handleLoadSample()}
         />
 
         <InspectorPanel
@@ -580,7 +552,6 @@ export function App() {
           exportOptions={exportOptions}
           onSelectAspectPreset={handleSelectAspectPreset}
           onCustomRatioChange={handleCustomRatioChange}
-          onSwapAspectRatio={handleSwapAspectRatio}
           onCropNumericChange={handleCropNumericChange}
           onRotate90={handleRotate90}
           onFineAngleChange={handleFineAngleChange}

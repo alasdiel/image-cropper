@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import {
-  ArrowLeftRight,
   Circle,
   FlipHorizontal2,
   FlipVertical2,
@@ -29,7 +28,6 @@ interface InspectorPanelProps {
   exportOptions: ExportOptions;
   onSelectAspectPreset: (presetId: string) => void;
   onCustomRatioChange: (next: { w: number; h: number }) => void;
-  onSwapAspectRatio: () => void;
   onCropNumericChange: (field: keyof CropRect, value: number) => void;
   onRotate90: (direction: 'cw' | 'ccw') => void;
   onFineAngleChange: (angle: number) => void;
@@ -48,7 +46,6 @@ export function InspectorPanel({
   exportOptions,
   onSelectAspectPreset,
   onCustomRatioChange,
-  onSwapAspectRatio,
   onCropNumericChange,
   onRotate90,
   onFineAngleChange,
@@ -57,7 +54,6 @@ export function InspectorPanel({
 }: InspectorPanelProps) {
   const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  // Live cropped thumbnail preview
   useEffect(() => {
     const target = previewCanvasRef.current;
     if (!target || !image) return;
@@ -95,41 +91,22 @@ export function InspectorPanel({
 
       {/* Aspect Ratio */}
       <section className="panel-section">
-        <div className="section-header-row">
-          <h2 className="section-title">Aspect Ratio</h2>
-          <button
-            type="button"
-            className="btn-link"
-            onClick={onSwapAspectRatio}
-            disabled={!image || aspectPresetId === 'free'}
-            title="Swap width and height ratio"
-          >
-            <ArrowLeftRight size={13} />
-            <span>Swap</span>
-          </button>
-        </div>
+        <h2 className="section-title">Aspect Ratio</h2>
 
-        <div className="preset-grid">
+        <select
+          className="select-input"
+          aria-label="Aspect Ratio"
+          disabled={!image}
+          value={aspectPresetId}
+          onChange={(e) => onSelectAspectPreset(e.target.value)}
+        >
           {ASPECT_PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              className={`chip ${aspectPresetId === preset.id ? 'active' : ''}`}
-              disabled={!image}
-              onClick={() => onSelectAspectPreset(preset.id)}
-            >
+            <option key={preset.id} value={preset.id}>
               {preset.label}
-            </button>
+            </option>
           ))}
-          <button
-            type="button"
-            className={`chip ${aspectPresetId === 'custom' ? 'active' : ''}`}
-            disabled={!image}
-            onClick={() => onSelectAspectPreset('custom')}
-          >
-            Custom
-          </button>
-        </div>
+          <option value="custom">Custom</option>
+        </select>
 
         {aspectPresetId === 'custom' && (
           <div className="custom-ratio-row">
@@ -168,7 +145,7 @@ export function InspectorPanel({
         )}
       </section>
 
-      {/* Shape & Radius */}
+      {/* Shape & Corner Radius */}
       <section className="panel-section">
         <h2 className="section-title">Shape</h2>
         <div className="segmented-control">
@@ -193,22 +170,22 @@ export function InspectorPanel({
         </div>
 
         {exportOptions.shape === 'rect' && (
-          <label className="slider-field">
-            <div className="slider-label-row">
-              <span>Corner Radius</span>
-              <span>{exportOptions.cornerRadiusPct}%</span>
-            </div>
+          <label className="coord-field">
+            <span>Radius</span>
             <input
-              type="range"
+              type="number"
               min={0}
-              max={50}
+              max={Math.floor(Math.min(outW, outH) / 2)}
               step={1}
               disabled={!image}
-              value={exportOptions.cornerRadiusPct}
+              value={exportOptions.cornerRadiusPx}
               onChange={(e) =>
-                onExportOptionsChange({ cornerRadiusPct: Number(e.target.value) })
+                onExportOptionsChange({
+                  cornerRadiusPx: Math.max(0, Math.round(Number(e.target.value) || 0)),
+                })
               }
             />
+            <span className="unit-suffix">px</span>
           </label>
         )}
       </section>

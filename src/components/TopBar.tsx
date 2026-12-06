@@ -5,7 +5,6 @@ import {
   FolderOpen,
   Maximize2,
   RotateCcw,
-  Sparkles,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -16,7 +15,6 @@ interface TopBarProps {
   zoom: number;
   isExporting: boolean;
   onOpenImage: () => void;
-  onLoadSample: () => void;
   onReset: () => void;
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -32,7 +30,6 @@ export function TopBar({
   zoom,
   isExporting,
   onOpenImage,
-  onLoadSample,
   onReset,
   onZoomIn,
   onZoomOut,
@@ -45,10 +42,13 @@ export function TopBar({
     <header className="topbar">
       <div className="topbar-group topbar-brand">
         <span className="brand-icon" aria-hidden="true">
-          <Crop size={18} />
+          <Crop size={16} />
         </span>
         <span className="brand-title">Image Cropper</span>
-        <span className="runtime-badge" title={isDesktop ? 'Running in Tauri Desktop' : 'Running in Web Browser'}>
+        <span
+          className="runtime-badge"
+          title={isDesktop ? 'Running in Tauri Desktop' : 'Running in Web Browser'}
+        >
           {isDesktop ? 'Desktop' : 'Web'}
         </span>
       </div>
@@ -60,18 +60,8 @@ export function TopBar({
           onClick={onOpenImage}
           title="Open image (Ctrl/Cmd + O)"
         >
-          <FolderOpen size={16} />
+          <FolderOpen size={15} />
           <span>Open</span>
-        </button>
-
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={onLoadSample}
-          title="Load a built-in sample image"
-        >
-          <Sparkles size={15} />
-          <span>Sample</span>
         </button>
 
         <button
@@ -95,7 +85,7 @@ export function TopBar({
           title="Zoom out"
           aria-label="Zoom out"
         >
-          <ZoomOut size={16} />
+          <ZoomOut size={15} />
         </button>
         <button
           type="button"
@@ -114,7 +104,7 @@ export function TopBar({
           title="Zoom in"
           aria-label="Zoom in"
         >
-          <ZoomIn size={16} />
+          <ZoomIn size={15} />
         </button>
         <button
           type="button"
@@ -124,7 +114,7 @@ export function TopBar({
           title="Fit image to viewport"
           aria-label="Fit image to viewport"
         >
-          <Maximize2 size={15} />
+          <Maximize2 size={14} />
         </button>
       </div>
 
@@ -136,7 +126,7 @@ export function TopBar({
           disabled={!hasImage || isExporting}
           title="Copy cropped PNG to clipboard"
         >
-          <ClipboardCopy size={16} />
+          <ClipboardCopy size={15} />
           <span>Copy</span>
         </button>
 
@@ -145,9 +135,13 @@ export function TopBar({
           className="btn btn-primary"
           onClick={onSaveImage}
           disabled={!hasImage || isExporting}
-          title={isDesktop ? 'Save cropped image (Ctrl/Cmd + S)' : 'Download cropped image (Ctrl/Cmd + S)'}
+          title={
+            isDesktop
+              ? 'Save cropped image (Ctrl/Cmd + S)'
+              : 'Download cropped image (Ctrl/Cmd + S)'
+          }
         >
-          <Download size={16} />
+          <Download size={15} />
           <span>{isExporting ? 'Exporting…' : isDesktop ? 'Save' : 'Download'}</span>
         </button>
       </div>

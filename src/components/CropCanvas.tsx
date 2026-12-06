@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FolderOpen, ImagePlus, Sparkles } from 'lucide-react';
+import { FolderOpen, ImagePlus } from 'lucide-react';
 import type {
   CropRect,
   CropShape,
@@ -9,7 +9,6 @@ import type {
 } from '../types';
 import {
   clamp,
-  drawNewCropRect,
   getWorkingDimensions,
   moveCropRect,
   resizeCropRect,
@@ -21,7 +20,7 @@ interface CropCanvasProps {
   transform: TransformState;
   lockedAspect: number | null;
   shape: CropShape;
-  cornerRadiusPct: number;
+  cornerRadiusPx: number;
   zoom: number;
   pan: { x: number; y: number };
   isDragOver: boolean;
@@ -30,7 +29,6 @@ interface CropCanvasProps {
   onPanChange: (nextPan: { x: number; y: number }) => void;
   onViewportSizeChange: (size: { width: number; height: number }) => void;
   onOpenImage: () => void;
-  onLoadSample: () => void;
 }
 
 type DragSession =
@@ -53,11 +51,6 @@ type DragSession =
       startClientX: number;
       startClientY: number;
       startCrop: CropRect;
-    }
-  | {
-      kind: 'draw';
-      anchorImgX: number;
-      anchorImgY: number;
     };
 
 const HANDLES: ResizeHandle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
@@ -68,7 +61,7 @@ export function CropCanvas({
   transform,
   lockedAspect,
   shape,
-  cornerRadiusPct,
+  cornerRadiusPx,
   zoom,
   pan,
   isDragOver,
@@ -77,13 +70,10 @@ export function CropCanvas({
   onPanChange,
   onViewportSizeChange,
   onOpenImage,
-  onLoadSample,
 }: CropCanvasProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const surfaceRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragSession | null>(null);
-  const [spacePressed, setSpacePressed] = useState(false);
   const [isInteracting, setIsInteracting] = useState(false);
 
   // Observe stage viewport size for fit-to-screen calculation
@@ -101,31 +91,6 @@ export function CropCanvas({
     return () => observer.disconnect();
   }, [onViewportSizeChange]);
 
-  // Spacebar pan mode
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (
-        e.code === 'Space' &&
-        !(e.target instanceof HTMLInputElement) &&
-        !(e.target instanceof HTMLTextAreaElement)
-      ) {
-        e.preventDefault();
-        setSpacePressed(true);
-      }
-    };
-    const onKeyUp = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
-        setSpacePressed(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-    };
-  }, []);
-
   const working = image
     ? getWorkingDimensions(image.naturalWidth, image.naturalHeight, transform)
     : null;
@@ -139,7 +104,6 @@ export function CropCanvas({
     const displayH = Math.max(1, Math.round(working.height * zoom));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Cap backing store size so extreme zoom does not blow GPU memory
     const maxBacking = 4096;
     const rawBackingW = Math.round(displayW * dpr);
     const rawBackingH = Math.round(displayH * dpr);
@@ -173,19 +137,6 @@ export function CropCanvas({
     );
     ctx.restore();
   }, [image, working, zoom, transform]);
-
-  const clientToImageCoords = useCallback(
-    (clientX: number, clientY: number) => {
-      const surface = surfaceRef.current;
-      if (!surface || !working) return { x: 0, y: 0 };
-      const rect = surface.getBoundingClientRect();
-      return {
-        x: clamp((clientX - rect.left) / zoom, 0, working.width),
-        y: clamp((clientY - rect.top) / zoom, 0, working.height),
-      };
-    },
-    [working, zoom]
-  );
 
   const handleStageWheel = useCallback(
     (e: React.WheelEvent<HTMLDivElement>) => {
@@ -241,22 +192,6 @@ export function CropCanvas({
           lockedAspect
         )
       );
-      return;
-    }
-
-    if (session.kind === 'draw') {
-      const cur = clientToImageCoords(e.clientX, e.clientY);
-      onCropChange(
-        drawNewCropRect(
-          session.anchorImgX,
-          session.anchorImgY,
-          cur.x,
-          cur.y,
-          working.width,
-          working.height,
-          lockedAspect
-        )
-      );
     }
   };
 
@@ -269,50 +204,23 @@ export function CropCanvas({
     }
   };
 
-  const handleStagePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  // Dragging anywhere outside the crop box immediately pans the view
+  const handlePanPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!image) return;
-    if (spacePressed || e.button === 1) {
-      beginPointerDrag(e, {
-        kind: 'pan',
-        startClientX: e.clientX,
-        startClientY: e.clientY,
-        startPanX: pan.x,
-        startPanY: pan.y,
-      });
-    }
-  };
-
-  const handleSurfacePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!image || !working) return;
-    if (spacePressed || e.button === 1) {
-      beginPointerDrag(e, {
-        kind: 'pan',
-        startClientX: e.clientX,
-        startClientY: e.clientY,
-        startPanX: pan.x,
-        startPanY: pan.y,
-      });
-      return;
-    }
-    if (e.button !== 0) return;
-    const pt = clientToImageCoords(e.clientX, e.clientY);
+    if (e.button !== 0 && e.button !== 1) return;
     beginPointerDrag(e, {
-      kind: 'draw',
-      anchorImgX: pt.x,
-      anchorImgY: pt.y,
+      kind: 'pan',
+      startClientX: e.clientX,
+      startClientY: e.clientY,
+      startPanX: pan.x,
+      startPanY: pan.y,
     });
   };
 
   const handleCropBoxPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!image) return;
-    if (spacePressed || e.button === 1) {
-      beginPointerDrag(e, {
-        kind: 'pan',
-        startClientX: e.clientX,
-        startClientY: e.clientY,
-        startPanX: pan.x,
-        startPanY: pan.y,
-      });
+    if (e.button === 1) {
+      handlePanPointerDown(e);
       return;
     }
     if (e.button !== 0) return;
@@ -346,21 +254,17 @@ export function CropCanvas({
       >
         <div className="empty-card">
           <div className="empty-icon">
-            <ImagePlus size={36} />
+            <ImagePlus size={28} />
           </div>
           <h1>Drop an image to start cropping</h1>
           <p>
-            Supports PNG, JPEG, WebP, GIF, BMP, and SVG. Paste directly from your
+            Supports PNG, JPEG, WebP, GIF, BMP, and SVG. Paste from your
             clipboard with <kbd>Ctrl+V</kbd>.
           </p>
           <div className="empty-actions">
             <button type="button" className="btn btn-primary" onClick={onOpenImage}>
-              <FolderOpen size={16} />
+              <FolderOpen size={15} />
               <span>Open Image</span>
-            </button>
-            <button type="button" className="btn btn-secondary" onClick={onLoadSample}>
-              <Sparkles size={16} />
-              <span>Load Sample Image</span>
             </button>
           </div>
         </div>
@@ -377,30 +281,27 @@ export function CropCanvas({
   const rxPx =
     shape === 'ellipse'
       ? boxW / 2
-      : (Math.min(boxW, boxH) * Math.min(50, cornerRadiusPct)) / 100;
+      : Math.min(cornerRadiusPx * zoom, Math.min(boxW, boxH) / 2);
   const ryPx = shape === 'ellipse' ? boxH / 2 : rxPx;
 
   return (
     <main
       ref={stageRef}
-      className={`canvas-stage ${spacePressed ? 'pan-mode' : ''} ${
-        isDragOver ? 'drag-active' : ''
-      }`}
+      className={`canvas-stage pan-ready ${isDragOver ? 'drag-active' : ''}`}
       onWheel={handleStageWheel}
-      onPointerDown={handleStagePointerDown}
+      onPointerDown={handlePanPointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={endPointerDrag}
       onPointerCancel={endPointerDrag}
     >
       <div
-        ref={surfaceRef}
         className="image-surface"
         style={{
           width: `${displayW}px`,
           height: `${displayH}px`,
           transform: `translate(${pan.x}px, ${pan.y}px)`,
         }}
-        onPointerDown={handleSurfacePointerDown}
+        onPointerDown={handlePanPointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={endPointerDrag}
         onPointerCancel={endPointerDrag}
@@ -448,7 +349,7 @@ export function CropCanvas({
             y="0"
             width={displayW}
             height={displayH}
-            fill="rgba(2, 6, 23, 0.65)"
+            fill="rgba(0, 0, 0, 0.62)"
             mask="url(#crop-cutout-mask)"
           />
         </svg>
@@ -503,7 +404,7 @@ export function CropCanvas({
       )}
 
       <div className="stage-hint">
-        Scroll to zoom · Hold <kbd>Space</kbd> + drag to pan · Arrow keys to nudge
+        Scroll to zoom · Drag outside crop to pan · Arrow keys to nudge
       </div>
     </main>
   );
